@@ -74,7 +74,7 @@
           "native"
         ],
         "sortKeys": {
-          "published": 1795332555
+          "published": 1797250719
         }
       },
       "versions": [
@@ -88,6 +88,18 @@
           },
           "engines": {
             "dsh": ">=0.2.1-rc.2 <0.2.2-0 || >=0.2.2-rc.0 <0.3.0"
+          }
+        },
+        {
+          "version": "0.6.1",
+          "publishTimestamp": 1797250719,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/game25011/dsh-notify-lite",
+            "commit": "5e75e23e09d39042e75b6068b6232aac40575cc6"
+          },
+          "engines": {
+            "dsh": ">=0.2.1-rc.2 <0.2.2-0 || >=0.2.2-rc.0 <0.4.0-0"
           }
         }
       ]
