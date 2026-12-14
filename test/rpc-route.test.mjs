@@ -2,8 +2,9 @@
  * dsh-notify-lite — Host browser-transport tests.
  *
  * Drives the webServer-route fallback used when the official
- * `connection.rpc.handle` throws inside DSH 0.2.1-rc.2, with fake Node
- * request/response objects. No network, no Harness process.
+ * `connection.rpc.handle` is unavailable (DSH 0.2.1-rc.2) and the 0.3.x
+ * variant where `connection.requestRejection` no longer exists, with fake
+ * Node request/response objects. No network, no Harness process.
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -78,11 +79,17 @@ test('a denied request is fenced with the official rejection status', async () =
   assert.equal(res.capture.body, 'forbidden')
 })
 
-test('a connection without requestRejection is fenced fail-closed', async () => {
+test('a connection without requestRejection relies on the webserver auth fence', async () => {
+  // DSH 0.3.0 removed connection.requestRejection. The fallback route is
+  // registered with the webserver's default `auth: 'required'`, so the
+  // Host/Origin/cookie fence has already run before this handler; skipping the
+  // duplicate helper must not turn a legitimate request into 403.
   const res = fakeResponse()
   await handleRpcRoute(fakeRequest({ body: envelope() }), res, fakeState(), {})
-  assert.equal(res.statusCode, 403)
-  assert.equal(res.capture.body, 'forbidden')
+  assert.equal(res.statusCode, 200)
+  const parsed = JSON.parse(res.capture.body)
+  assert.equal(parsed.type, 'server-response')
+  assert.equal(parsed.result.ok, true)
 })
 
 test('non-POST requests are rejected with 405 and an allow header', async () => {

@@ -1,6 +1,13 @@
 # Changelog
 
-## 0.6.0 — 未发布
+## 0.6.1 — 2026-12-14
+
+- 适配 DSH 0.3.0-rc.1：`connection.rpc.handle` 要求调用方上下文同时注入 `webServer`（官方插件同款约定），否则抛 "connection: RPC channels require a WebServer"。Host 传输注册改为 `ctx.inject(['connection','webServer'])`，浏览器半端的 `/dsh-notify-lite/...` 一元 RPC 恢复可用（此前客户端 console 报 `transport failure for /dsh-notify-lite/config: HTTP 403`，设置/轮询/测试/角标全部失效）。
+- 兼容旧版回退路径：0.3.0 移除了 `connection.requestRejection`，回退路由不再因缺少该函数一律 403；路由本身仍走 webserver 默认 `auth: required` 的官方准入（Host/Origin/cookie 栅栏）。0.2.x 上仍复用 `requestRejection`。
+- `engines.dsh` 上限放宽到 `<0.4.0-0`（0.2.1-rc.2+ 与 0.3.x 双代声明）。
+- 验证：113 项单测 111 pass / 0 fail / 2 skip；DSH 0.3.0-rc.1 scratch Web Host 下客户端 config/save/poll RPC 不再 403；服务端 113 项单测与 host 侧 30 项 smoke 未覆盖本次改动路径，网络/DOM 层以 scratch host 实测为准。
+
+## 0.6.0 — 2026-11-22
 
 - 全面更名：插件清单 id `dsh.notify-lite`、Host 行 id、RPC 前缀 `/dsh-notify-lite`、settings 命名空间、原生 helper 缓存目录（`%LOCALAPPDATA%\dsh-notify-lite\native-cache`）与 npm 包名统一为 `dsh-notify-lite`。
 - npm 包名从 `@game25011/dsh-notify-toast` 改为未占用的 `dsh-notify-lite`：源码包名与发布名一致，发布不再需要临时改名。

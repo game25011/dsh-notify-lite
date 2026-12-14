@@ -7,7 +7,7 @@
 
 ```
 PKG_ID    = 'dsh-notify-lite'      // package.json name / 客户端 ModuleLoader id / 行 id / settings ns
-VERSION   = '0.6.0'
+VERSION   = '0.6.1'
 RPC_CHANNEL = '/dsh-notify-lite'   // 官方 Connection RPC 频道（Host rpc.handle）
 LOCALE_NS = 'dsh-notify-lite'      // 客户端 locale 命名空间
 ```

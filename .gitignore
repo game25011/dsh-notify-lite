@@ -8,6 +8,9 @@ dist/
 coverage/
 .tmp/
 
+# runtime cache written by the native helper at the repo root
+/dsh-notify-lite/
+
 # logs
 *.log
 

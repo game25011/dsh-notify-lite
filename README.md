@@ -6,17 +6,21 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 [![CI](https://github.com/game25011/dsh-notify-lite/actions/workflows/ci.yml/badge.svg)](https://github.com/game25011/dsh-notify-lite/actions/workflows/ci.yml)
-![DSH](https://img.shields.io/badge/DSH-0.2.2--rc.3-blue)
+![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.1-blue)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D4)
 
 > dsh-notify-lite 是一款适用于 Windows 10/11 的非官方 DSH 插件（MIT 协议）。它提供聚焦不打扰的后台提醒，通过 Windows 原生通知提示提问、授权与根会话完成；任务栏未读角标按不同根会话计数，同一会话多次完成算一个，1–3 显示数字，超过 3 显示红点。主要代码由 AI 编程助手生成，人类维护者负责需求、调试、测试与发布。
 
-- 源码/本地包名：`dsh-notify-lite` · 版本：`0.6.0` · 许可：MIT · 仓库：https://github.com/game25011/dsh-notify-lite
-- npm 包：`dsh-notify-lite@0.6.0`（未 scoped，与源码包名一致）
-- 适用：DeepSeek Harness Desktop `0.2.2-rc.3`（Electron 壳，profile `desktop`），Windows 10/11
+- 源码/本地包名：`dsh-notify-lite` · 版本：`0.6.1` · 许可：MIT · 仓库：https://github.com/game25011/dsh-notify-lite
+- npm 包：`dsh-notify-lite@0.6.1`（未 scoped，与源码包名一致）
+- 适用：DeepSeek Harness Desktop `0.3.0-rc.1`（Electron 壳，profile `desktop`），Windows 10/11；`0.2.2-rc.x` 仍保留回退路径声明
 - 形态：DSH 官方 bundle（Host + Web Client 两半），通过官方插件管理器安装/卸载
 - 状态：0.6.0 全面更名为 `dsh-notify-lite`，npm 包名同步改用未占用名；0.5.3 收窄任务栏数字角标，恢复 0.5.1 的字形宽度；0.5.2 收紧设置页并修复若干 Host 可靠性问题；0.5.1 为二级菜单加入展开/收起动效；0.5.0 重构设置页（分组、低频项折叠、诊断收纳）；0.4.3 修复 DSH 0.2.2 设置页图标重复；0.4.2 更新 DSH 0.2.2-rc.1 兼容声明；0.4.1 修复审批通知漏发；0.4.0 新增任务栏未读角标；0.3.0 原生进度 toast 与 Goal 汇总。
 - 截图：![Windows 原生进度通知](docs/assets/native-toast.png)
+
+## 0.6.1 更新
+
+适配 DSH 0.3.0-rc.1：`connection.rpc.handle` 要求调用方上下文同时注入 `webServer`（与官方插件 `dsh-timeline` 等一致），否则抛 `connection: RPC channels require a WebServer`；此前 Host 因此回退到旧版回退路由，而 0.3.0 又移除了 `connection.requestRejection`，导致浏览器半端每个 `/dsh-notify-lite/...` RPC 都被回退路由以 403 拒绝（console：`transport failure for /dsh-notify-lite/config: HTTP 403`），设置/轮询/测试/角标全部失效。现在 Host 以 `ctx.inject(['connection','webServer'])` 注册官方 channel（实测 `transport: channel`），回退路由在缺少 `requestRejection` 时不再自行 403（路由仍走 webserver 默认 `auth: required` 的官方 Host/Origin/cookie 准入）。`engines.dsh` 上限放宽到 `<0.4.0-0`。验证：113 项单测、30 项 client smoke 通过；DSH 0.3.0-rc.1 scratch Web Host 下 config/poll/health RPC 返回 200 且 console 无错误（原生 toast/角标本身需真实桌面会话人工确认，见「已知限制」）。
 
 ## 0.6.0 更新
 
@@ -106,7 +110,7 @@ v0.4.2 是元数据与兼容声明补丁，未变更通知核心逻辑。针对 
 
 > 本插件只通过 **官方插件管理器** 或 GitHub Release 安装；不要手改 profile 的 `package.json` 或 `cordis.patch.yml`。
 >
-> npm 包：`dsh-notify-lite@0.6.0`；可用 `npm pack dsh-notify-lite` 获取 tgz，再按插件管理器安装。
+> npm 包：`dsh-notify-lite@0.6.1`；可用 `npm pack dsh-notify-lite` 获取 tgz，再按插件管理器安装。
 
 > 插件清单说明：`dsh-plugin.json` 只声明 Host facet（`facets.host`）；Web Client 半由 `package.json` 的 `dsh.client` 声明（同类第三方插件也采用该结构），因此未声明 `facets.client`。DSH 0.2.2-rc.3 的官方插件加载以 `package.json` 的 `dsh.bundle` / `dsh.client` 为准。
 
@@ -120,7 +124,7 @@ npm pack dsh-notify-lite --registry=https://registry.npmjs.org/
 
 ### 方式 A：应用内插件管理器（推荐）
 
-1. 把交付的 `dsh-notify-lite-0.6.0.tgz` 放到本机任意目录（路径不要含空格）。
+1. 把交付的 `dsh-notify-lite-0.6.1.tgz` 放到本机任意目录（路径不要含空格）。
 2. 在 DSH 里让 Agent 用官方插件管理器安装，或使用插件管理界面：
    - Agent 工具：`plugin_manager` → `action: install_bundle`，`target: <tgz 绝对路径>`
    - 命令行：**仅适用于自管 profile（web/headless）**；官方 Desktop 的 desktop profile 由 Electron 应用的插件管理器管理，请用上面的界面或 Agent 方式。
@@ -205,10 +209,11 @@ Host: koffi user32 SetForegroundWindow ← focus
 ```
 
 - **Host 检测**：直接监听 DSH 的权威事件（审批、提问、`turn/end`），只读会话日志提取正文，不调用模型、不访问外部网络。
-- **传输**：走 `/dsh-notify-lite` 前缀长轮询。优先使用官方 `connection.rpc.handle`；在 DSH 0.2.1-rc.2 上该 API 有 bug
-  （内部读 `webServer` 抛 `cannot get property "webServer" without inject`），插件自动回退为同路径 `webServer` 路由，
-  并在入口调用官方 `connection.requestRejection` 复用 Host/Origin 同源栅栏 + 浏览器签名 cookie 认证；
-  请求/响应用官方一元 RPC 信封，所以客户端 `connection.rpc.call` 代码不变。设置页「Host 连接 / transport」可看到当前链路。
+- **传输**：走 `/dsh-notify-lite` 前缀长轮询。优先使用官方 `connection.rpc.handle`（0.3.x 起按官方约定同时注入
+  `connection` 与 `webServer`，否则该 API 会抛 `RPC channels require a WebServer`）；仅当该 API 不可用（如 DSH 0.2.1-rc.2）时
+  自动回退为同路径 `webServer` 路由，并在入口调用官方 `connection.requestRejection` 复用 Host/Origin 同源栅栏 +
+  浏览器签名 cookie 认证（0.3.0 移除了该函数，此时由路由自身的 `auth: required` 准入把关）。
+  请求/响应用官方一元 RPC 信封，所以客户端 `connection.rpc.call` 代码不变。设置页「Host 连接 / transport」可看到当前链路（0.3.x 显示 `channel`）。
 - **客户端只负责展示**：事件到达时才判断窗口是否聚焦；聚焦则直接丢弃（不弹不响）。
 - **根会话判定**：`SessionHeader.parentSession === undefined && origin !== 'subagent'`。
 - **正文提取**：
@@ -240,7 +245,7 @@ Host: koffi user32 SetForegroundWindow ← focus
 
 | 项目 | 说明 |
 |---|---|
-| DSH | `0.2.2-rc.3`（`engines.dsh: >=0.2.1-rc.2 <0.2.2-0 || >=0.2.2-rc.0 <0.3.0`）；Host 事件/RPC/settings 契约在本版本实测 |
+| DSH | `0.3.0-rc.1`（`engines.dsh: >=0.2.1-rc.2 <0.2.2-0 || >=0.2.2-rc.0 <0.4.0-0`）；Host 事件/RPC/settings 契约在 0.2.2-rc.3 与 0.3.0-rc.1 实测 |
 | 操作系统 | Windows 10/11（原生 toast + koffi user32 置前）；macOS/Linux 未验证（本插件目标为 Windows） |
 | 运行形态 | DSH Desktop（Electron，页面 origin `dsh-app://app`）。普通浏览器 Web profile 下 toast 可用，但"置前 Windows 窗口"会降级为浏览器自身聚焦 |
 | 通知权限 | Windows 通知中心需允许应用通知；Electron Desktop 默认放行非媒体权限，若被系统/组策略禁用则只降级不崩溃 |
@@ -264,8 +269,8 @@ Host: koffi user32 SetForegroundWindow ← focus
 11. 原生进度通知的点击回会话依赖 C# helper 的本地激活回调；回调失败时可能只关闭通知、无法定位会话。提示条不再使用 `dsh://open` 协议唤起，避免点击时另起 DSH 实例/会话。
 12. 原生 helper 首次运行会在 `%LOCALAPPDATA%\dsh-notify-lite\native-cache` 编译/缓存一个 C# DLL；编译失败或 PowerShell/C# 不可用时自动回退兼容通知。
 13. 插件不修改 DSH 核心；DSH 升级若改动上述事件/RPC/settings 契约，插件可能需要同步升级。
-14. DSH 0.2.1-rc.2 的官方 `connection.rpc.handle` 自身有 bug（`cannot get property "webServer" without inject`），
-    插件已自动回退为同路径 + `connection.requestRejection` 的官方栅栏路由；这不改变客户端行为，但 DSH 修复该 API 后插件会优先走官方 channel。
+14. 官方 `connection.rpc.handle` 在调用方未注入 `webServer` 时会抛 `RPC channels require a WebServer`（0.2.1-rc.2 与该版本契约一致的已知行为），
+    插件已在 0.6.1 按官方用法同时注入 `webServer` 优先走官方 channel；仅当该 API 真的不可用时才回退为同路径路由（0.2.x 用 `requestRejection` 栅栏）。
 
 ---
 
@@ -287,8 +292,8 @@ Host: koffi user32 SetForegroundWindow ← focus
 
 ```text
 命令                          说明
-npm test                      文本清洗/截断、配置、合并、goal 汇总与原生生命周期的单元测试（94 项）
-npm run smoke                 模拟 __ModuleLoader__ 加载 client.js 的冒烟测试（26 项）
+npm test                      文本清洗/截断、配置、合并、goal 汇总与原生生命周期的单元测试（113 项，111 pass / 2 skip）
+npm run smoke                 模拟 __ModuleLoader__ 加载 client.js 的冒烟测试（30 项）
 npm run probe                 RPC 探针：--self-check 纯函数校验；--url 探测宿主 RPC 路由（无 cookie 预期 401/403）
 node scripts/host-probe.mjs <profileDir>   Host 集成探针（真实 profile cwd）
 npm pack                      生成交付用 tgz
