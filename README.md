@@ -6,17 +6,21 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 [![CI](https://github.com/game25011/dsh-notify-lite/actions/workflows/ci.yml/badge.svg)](https://github.com/game25011/dsh-notify-lite/actions/workflows/ci.yml)
-![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.1-blue)
+![DSH](https://img.shields.io/badge/DSH-0.4.0--rc.1-blue)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D4)
 
 > dsh-notify-lite 是一款适用于 Windows 10/11 的非官方 DSH 插件（MIT 协议）。它提供聚焦不打扰的后台提醒，通过 Windows 原生通知提示提问、授权与根会话完成；任务栏未读角标按不同根会话计数，同一会话多次完成算一个，1–3 显示数字，超过 3 显示红点。主要代码由 AI 编程助手生成，人类维护者负责需求、调试、测试与发布。
 
-- 源码/本地包名：`dsh-notify-lite` · 版本：`0.6.1` · 许可：MIT · 仓库：https://github.com/game25011/dsh-notify-lite
-- npm 包：`dsh-notify-lite@0.6.1`（未 scoped，与源码包名一致）
-- 适用：DeepSeek Harness Desktop `0.3.0-rc.1`（Electron 壳，profile `desktop`），Windows 10/11；`0.2.2-rc.x` 仍保留回退路径声明
+- 源码/本地包名：`dsh-notify-lite` · 版本：`0.6.2` · 许可：MIT · 仓库：https://github.com/game25011/dsh-notify-lite
+- npm 包：`dsh-notify-lite@0.6.2`（未 scoped，与源码包名一致）
+- 适用：DeepSeek Harness Desktop `0.4.0-rc.1`（Electron 壳，profile `desktop`），Windows 10/11；`engines.dsh: ^0.4.0-rc.1`
 - 形态：DSH 官方 bundle（Host + Web Client 两半），通过官方插件管理器安装/卸载
 - 状态：0.6.0 全面更名为 `dsh-notify-lite`，npm 包名同步改用未占用名；0.5.3 收窄任务栏数字角标，恢复 0.5.1 的字形宽度；0.5.2 收紧设置页并修复若干 Host 可靠性问题；0.5.1 为二级菜单加入展开/收起动效；0.5.0 重构设置页（分组、低频项折叠、诊断收纳）；0.4.3 修复 DSH 0.2.2 设置页图标重复；0.4.2 更新 DSH 0.2.2-rc.1 兼容声明；0.4.1 修复审批通知漏发；0.4.0 新增任务栏未读角标；0.3.0 原生进度 toast 与 Goal 汇总。
 - 截图：![Windows 原生进度通知](docs/assets/native-toast.png)
+
+## 0.6.2 更新
+
+适配 DSH 0.4.0-rc.1：`engines.dsh` 改为 `^0.4.0-rc.1`，Host `VERSION` 与 client fallback 同步为 0.6.2；Host/client 逻辑不变。验证：113 项单测、30 项 client smoke 通过；DSH 0.4.0-rc.1 scratch Web Host 的设置页「通知」渲染并显示 `Host 已连接 · v0.6.2`，console 0。原生 toast/任务栏角标仍按「已知限制」需真实桌面会话确认。
 
 ## 0.6.1 更新
 
@@ -245,7 +249,7 @@ Host: koffi user32 SetForegroundWindow ← focus
 
 | 项目 | 说明 |
 |---|---|
-| DSH | `0.3.0-rc.1`（`engines.dsh: >=0.2.1-rc.2 <0.2.2-0 || >=0.2.2-rc.0 <0.4.0-0`）；Host 事件/RPC/settings 契约在 0.2.2-rc.3 与 0.3.0-rc.1 实测 |
+| DSH | `0.4.0-rc.1`（`engines.dsh: ^0.4.0-rc.1`）；Host 事件/RPC/settings 契约在 0.3.0-rc.1 与 0.4.0-rc.1 实测 |
 | 操作系统 | Windows 10/11（原生 toast + koffi user32 置前）；macOS/Linux 未验证（本插件目标为 Windows） |
 | 运行形态 | DSH Desktop（Electron，页面 origin `dsh-app://app`）。普通浏览器 Web profile 下 toast 可用，但"置前 Windows 窗口"会降级为浏览器自身聚焦 |
 | 通知权限 | Windows 通知中心需允许应用通知；Electron Desktop 默认放行非媒体权限，若被系统/组策略禁用则只降级不崩溃 |

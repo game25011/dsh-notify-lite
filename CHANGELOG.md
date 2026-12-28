@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.2 — 2026-12-28
+
+- 适配 DSH 0.4.0-rc.1：`engines.dsh` 改为 `^0.4.0-rc.1`；Host `VERSION` 与 client fallback 常量同步为 0.6.2（此前 client fallback 仍为 0.6.0），Host/client 逻辑不变。
+- 对照 0.4 升级指南，本插件使用的 `connection` RPC、WebServer 准入、settings 与 `uiWorkspace.openSession` 接口仍存在；`workspace/session-stop` 的列表形态未被本插件监听使用。
+- 验证：`node --test` 113/113、`scripts/client-smoke.mjs` 30/30；DSH 0.4.0-rc.1 scratch Web Host 启动无 issue，设置页「通知」完整渲染并显示 `Host 已连接 · v0.6.2`，console 0。原生 toast/任务栏角标需真实桌面会话确认，本轮未在无头环境点击验证。
+
 ## 0.6.1 — 2026-12-14
 
 - 适配 DSH 0.3.0-rc.1：`connection.rpc.handle` 要求调用方上下文同时注入 `webServer`（官方插件同款约定），否则抛 "connection: RPC channels require a WebServer"。Host 传输注册改为 `ctx.inject(['connection','webServer'])`，浏览器半端的 `/dsh-notify-lite/...` 一元 RPC 恢复可用（此前客户端 console 报 `transport failure for /dsh-notify-lite/config: HTTP 403`，设置/轮询/测试/角标全部失效）。

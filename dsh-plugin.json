@@ -1,7 +1,7 @@
 {
   "id": "dsh.notify-lite",
   "name": "dsh-notify-lite",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "manifestVersion": "0.15",
   "facets": {
     "host": {
